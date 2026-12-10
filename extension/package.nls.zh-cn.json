@@ -1,0 +1,18 @@
+{
+  "displayName": "AISwitch",
+  "description": "为 Claude Code 与 Codex CLI 一键切换模型与供应商。",
+  "command.switch": "切换模型",
+  "command.switchClaude": "切换 Claude Code 模型",
+  "command.switchCodex": "切换 Codex 模型",
+  "command.officialSubscription": "切回官方订阅",
+  "command.createPreset": "新建预设…",
+  "command.editPreset": "编辑预设…",
+  "command.deletePreset": "删除预设…",
+  "command.rollback": "回滚最近一次切换",
+  "command.refreshStatus": "刷新状态",
+  "command.switchPreset": "切换到该预设",
+  "command.switchOfficialItem": "切换到官方订阅",
+  "view.presets": "预设",
+  "welcome.noPresets": "还没有预设。\n[新建预设](command:aiswitch.createPreset)",
+  "config.statusBar": "在状态栏显示当前生效的模型。"
+}

@@ -3,7 +3,8 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'node_modules', 'src-tauri', 'scripts'] },
+  // extension/ 自带独立工具链（Node 环境），根配置不扫描，避免桌面 CI 依赖扩展 devDeps
+  { ignores: ['dist', 'coverage', 'node_modules', 'src-tauri', 'scripts', 'extension'] },
 
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,

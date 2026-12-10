@@ -298,3 +298,40 @@ Claude Code 与 Codex 均支持 VS Code 插件形态使用（终端可能没有 
 | 7.3  | API Key 本地明文存储风险                                 | 路线：v0.1 本地 JSON + 收紧文件权限（Unix 强制 0600/0700 并拒绝符号链接；Windows 依赖用户主目录默认 ACL，命令为 no-op，不作为强制保证）；v0.2 评估接入 OS Keychain（Tauri stronghold / keyring） |
 | 7.4  | 多实例同时写配置                                         | P1 引入单实例锁                                                                                                                                                                                  |
 | 7.5  | 订阅凭据的平台差异（macOS 存于系统钥匙串，无法直接读取） | 以 `~/.claude.json` 的 `oauthAccount` 作兜底信号；解析失败一律归 `unknown` 并提示在 CLI 内确认，绝不误报「未登录」                                                                               |
+
+## 8. 交付形态：VS Code 扩展（切换核心）
+
+### 8.1 背景
+
+部分企业只允许安装白名单软件，桌面版无法分发。VS Code 本身在开发机白名单内，扩展可以
+VSIX 侧载并由 IT 将扩展 ID 加入 `extensions.allowed`，因此提供仅保留切换闭环的扩展形态。
+扩展不是桌面版的替代 UI：它复用同一份核心逻辑与数据文件。
+
+### 8.2 功能范围
+
+| 能力     | 说明                                                                          |
+| -------- | ----------------------------------------------------------------------------- |
+| 切换     | Activity Bar「AISwitch」视图点击预设即切换；Command Palette 的 QuickPick 亦可 |
+| 预设管理 | 新建 / 编辑 / 删除，写入同一份 `~/.aiswitch/presets.json`                     |
+| 官方订阅 | 复用 `clearManaged`，含 Codex 登录态与 `forced_login_method` 冲突守卫         |
+| 回滚     | 恢复最近一份备份                                                              |
+| 状态     | Activity Bar 当前项打勾；状态栏可选（`aiswitch.statusBar.enabled`）           |
+| 语言     | 中英双语，跟随 VS Code 显示语言                                               |
+
+### 8.3 非目标
+
+系统托盘与常驻、Webview / React 主窗口、项目级配置、连通性测试、供应商模板库、应用内
+自动更新、一键还原 UI。以上能力仍只在桌面版提供。
+
+### 8.4 数据与安全
+
+- 预设、备份、基线、`~/.claude`、`~/.codex` 路径与格式与桌面端完全一致，两端可互相读取。
+- 扩展**不发起网络请求**、无遥测；Key 只存于 `presets.json`（0600/0700），QuickPick、
+  通知与日志均不展示明文（日志按敏感字段名脱敏）。
+- 不修改桌面端源码、构建产物或数据格式。
+
+### 8.5 分发与兼容
+
+- 扩展 ID `small-dream.aiswitch`，通过 `.vsix` 侧载或企业扩展白名单分发；不要求公开 Marketplace。
+- 最低 VS Code 1.85（扩展宿主 Node 18）；Remote-SSH / Dev Containers 场景需把扩展装到远端。
+- 侧载扩展不参与 Marketplace 自动更新，升级需重新安装新版 VSIX。

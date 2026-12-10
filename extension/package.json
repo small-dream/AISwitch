@@ -1,0 +1,184 @@
+{
+  "name": "aiswitch",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "0.1.0",
+  "publisher": "small-dream",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "claude code",
+    "codex",
+    "model",
+    "provider",
+    "switch"
+  ],
+  "main": "./dist/extension.js",
+  "l10n": "./l10n",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "aiswitch.switch",
+        "title": "%command.switch%",
+        "category": "AISwitch"
+      },
+      {
+        "command": "aiswitch.switchClaude",
+        "title": "%command.switchClaude%",
+        "category": "AISwitch"
+      },
+      {
+        "command": "aiswitch.switchCodex",
+        "title": "%command.switchCodex%",
+        "category": "AISwitch"
+      },
+      {
+        "command": "aiswitch.officialSubscription",
+        "title": "%command.officialSubscription%",
+        "category": "AISwitch"
+      },
+      {
+        "command": "aiswitch.createPreset",
+        "title": "%command.createPreset%",
+        "category": "AISwitch",
+        "icon": "$(add)"
+      },
+      {
+        "command": "aiswitch.editPreset",
+        "title": "%command.editPreset%",
+        "category": "AISwitch",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "aiswitch.deletePreset",
+        "title": "%command.deletePreset%",
+        "category": "AISwitch",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "aiswitch.rollback",
+        "title": "%command.rollback%",
+        "category": "AISwitch"
+      },
+      {
+        "command": "aiswitch.refreshStatus",
+        "title": "%command.refreshStatus%",
+        "category": "AISwitch",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "aiswitch.switchPreset",
+        "title": "%command.switchPreset%",
+        "category": "AISwitch"
+      },
+      {
+        "command": "aiswitch.switchOfficialItem",
+        "title": "%command.switchOfficialItem%",
+        "category": "AISwitch"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "aiswitch",
+          "title": "AISwitch",
+          "icon": "resources/aiswitch.svg"
+        }
+      ]
+    },
+    "views": {
+      "aiswitch": [
+        {
+          "id": "aiswitch.presets",
+          "name": "%view.presets%"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "aiswitch.presets",
+        "contents": "%welcome.noPresets%"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "aiswitch.switchPreset",
+          "when": "false"
+        },
+        {
+          "command": "aiswitch.switchOfficialItem",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "aiswitch.createPreset",
+          "when": "view == aiswitch.presets",
+          "group": "navigation@1"
+        },
+        {
+          "command": "aiswitch.refreshStatus",
+          "when": "view == aiswitch.presets",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "aiswitch.editPreset",
+          "when": "view == aiswitch.presets && viewItem == preset",
+          "group": "inline@1"
+        },
+        {
+          "command": "aiswitch.deletePreset",
+          "when": "view == aiswitch.presets && viewItem == preset",
+          "group": "inline@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AISwitch",
+      "properties": {
+        "aiswitch.statusBar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.statusBar%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "package": "vsce package --no-dependencies --allow-missing-repository"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@vscode/vsce-sign",
+      "esbuild"
+    ]
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "@types/vscode": "1.85.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.8.1",
+    "globals": "^17.11.0",
+    "prettier": "^3.9.6",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.67.0",
+    "vitest": "^4.1.10"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "displayName": "AISwitch",
+  "description": "One-click model and provider switching for Claude Code and Codex CLI.",
+  "command.switch": "Switch Model",
+  "command.switchClaude": "Switch Claude Code Model",
+  "command.switchCodex": "Switch Codex Model",
+  "command.officialSubscription": "Switch to Official Subscription",
+  "command.createPreset": "Create Preset...",
+  "command.editPreset": "Edit Preset...",
+  "command.deletePreset": "Delete Preset...",
+  "command.rollback": "Roll Back Last Switch",
+  "command.refreshStatus": "Refresh Status",
+  "command.switchPreset": "Switch to Preset",
+  "command.switchOfficialItem": "Switch to Official Subscription",
+  "view.presets": "Presets",
+  "welcome.noPresets": "No presets yet.\n[Create Preset](command:aiswitch.createPreset)",
+  "config.statusBar": "Show the active model in the status bar."
+}

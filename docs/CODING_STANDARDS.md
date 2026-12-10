@@ -135,10 +135,29 @@ new AppError('E_CONFIG_WRITE', '写入 Claude 配置失败', { tool: 'claude-cod
 
 ## 10. 工具链配置索引
 
-| 工具       | 配置文件                                | 说明                                           |
-| ---------- | --------------------------------------- | ---------------------------------------------- |
-| TypeScript | `tsconfig.json`（引用 app/node 两工程） | strict 全开、`@/*` 路径别名                    |
-| Vite       | `vite.config.ts`                        | 端口 1420（Tauri 约定）、Vitest 配置内联       |
-| ESLint     | `eslint.config.js`（flat）              | typescript-eslint strictTypeChecked + 红线规则 |
-| Prettier   | `.prettierrc`                           | 无分号、单引号、行宽 100                       |
-| Vitest     | `vite.config.ts` 内 `test` 字段         | jsdom 环境、`tests/` 收集                      |
+| 工具         | 配置文件                                | 说明                                             |
+| ------------ | --------------------------------------- | ------------------------------------------------ |
+| TypeScript   | `tsconfig.json`（引用 app/node 两工程） | strict 全开、`@/*` 路径别名                      |
+| Vite         | `vite.config.ts`                        | 端口 1420（Tauri 约定）、Vitest 配置内联         |
+| ESLint       | `eslint.config.js`（flat）              | typescript-eslint strictTypeChecked + 红线规则   |
+| Prettier     | `.prettierrc`                           | 无分号、单引号、行宽 100                         |
+| Vitest       | `vite.config.ts` 内 `test` 字段         | jsdom 环境、`tests/` 收集                        |
+| VS Code 扩展 | `extension/`（独立工具链）              | 独立 esbuild / Vitest / ESLint；根工具链显式忽略 |
+
+## 11. VS Code 扩展（`extension/`）隔离规范
+
+- **独立工具链**：`extension/` 有自己的 `package.json`、lockfile、`tsconfig.json`、
+  ESLint、Vitest 与 esbuild；根 `eslint.config.js`、`.prettierignore` 显式忽略该目录，
+  根命令不得扫描或依赖扩展的 devDeps。
+- **只经端口复用核心**：扩展允许 import `src/domain/**`、`src/services/**` 与
+  `src/adapters/{claude,codex,presets,backup,baseline}/**`；IO 必须通过
+  `FileSystemPort` / `CodexCliPort` 注入，禁止在共享代码里新增 Tauri 依赖。
+- **UI 用 VS Code 原生能力**：QuickPick、InputBox、TreeView、StatusBar、OutputChannel；
+  不引入 React / Webview / Tailwind。
+- **数据契约不变**：不得修改 `presets.json` Schema、路径、备份命名或基线格式；扩展
+  与桌面端必须能互相读取。
+- **零桌面端影响**：不得修改 `src/**`、`src-tauri/**` 或根构建配置来适配扩展；根
+  `pnpm lint / format:check / typecheck / test / build` 必须保持通过。
+- **质量门槛同样适用**：单文件 ≤ 300 行、单函数 ≤ 50 行、圈复杂度 ≤ 10、禁止 `any`；
+  扩展测试与桌面端测试分开运行（`pnpm --dir extension run test`）。
+- **提交与 CI**：扩展改动由独立 CI job 校验；提交仍遵循 §8 的英文 Conventional Commits。

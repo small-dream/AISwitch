@@ -50,6 +50,24 @@ AISwitch turns that into a single click — with validation, backups, and instan
 - 🌐 **Bilingual UI** — Chinese & English, following your system language by default with a one-click toggle.
 - 🌗 **Light / dark theme** — semantic token theming with a one-click toggle.
 
+## VS Code Extension
+
+For machines where only whitelisted software can be installed, `extension/` contains a
+switch-only VS Code extension. It reuses the same presets, backups and config writers as
+the desktop app, so both forms share `~/.aiswitch/` and the Claude Code / Codex configs.
+
+```bash
+pnpm --dir extension install
+pnpm --dir extension run package
+code --install-extension extension/aiswitch-0.1.0.vsix --force
+```
+
+Click the **AISwitch** icon in the Activity Bar and click a preset to switch; preset
+create/edit/delete, rollback and the official-subscription entry are available from the
+same view. Extension ID: `small-dream.aiswitch` — enterprise policies can allow-list it
+via `extensions.allowed` without enabling the public Marketplace. The extension is
+local-only and makes no network requests. See [extension/README.md](./extension/README.md).
+
 ## Privacy & Security
 
 AISwitch handles your API keys, so it holds itself to a higher bar:

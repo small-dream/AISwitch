@@ -156,6 +156,16 @@ AISwitch/
 │   ├── types/                   # 跨层共享接口（ConfigTarget 等）
 │   ├── utils/                   # 无状态纯工具
 │   └── constants/               # 错误码、路径、枚举
+├── extension/                   # VS Code 扩展（切换核心；独立工具链，复用 src/）
+│   ├── src/
+│   │   ├── extension.ts          # 激活、命令注册、Activity Bar 视图
+│   │   ├── composition.ts        # 扩展侧组合根：注入 Node 端口
+│   │   ├── ports/                # FileSystemPort / CodexCliPort 的 Node 实现
+│   │   ├── commands/             # switch / presets / subscription / rollback
+│   │   └── presets-view.ts       # Activity Bar 预设树（点击即切换）
+│   ├── l10n/                     # 运行时中文文案
+│   ├── package.nls*.json         # manifest 中英双语
+│   └── resources/                # Activity Bar 图标
 └── tests/                       # 单测镜像 src 结构；fixtures/ 放真实配置样本
 ```
 
@@ -257,11 +267,59 @@ pnpm typecheck      # TypeScript 严格检查
 
 ## 10. 决策记录（ADR）
 
-| 编号    | 决策                                | 理由与代价                                                                       |
-| ------- | ----------------------------------- | -------------------------------------------------------------------------------- |
-| ADR-001 | Tauri 2 而非 Electron               | 包体/内存/安全全面占优；接受 Rust 心智成本，以「薄壳原则」缓解                   |
-| ADR-002 | JSON 文件存储而非 SQLite            | 量级小、可读可 diff；Repository 接口保留未来替换权                               |
-| ADR-003 | Zustand + TanStack Query 而非 Redux | 低样板，边界清晰（UI 状态 vs 服务端状态）                                        |
-| ADR-004 | Tailwind CSS v4                     | 原子化 + CSS-first 配置，AI 修改安全性高                                         |
-| ADR-005 | 依赖策略：全部使用最新稳定版        | 安装时解析 latest，`npm outdated` 复核，锁文件锁定                               |
-| ADR-006 | TypeScript 锁定 6.x（暂不升 7.0）   | TS 7.0 为原生编译器（无 JS API），typescript-eslint 生态尚未支持；待其支持后升级 |
+| 编号    | 决策                                | 理由与代价                                                                                           |
+| ------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| ADR-001 | Tauri 2 而非 Electron               | 包体/内存/安全全面占优；接受 Rust 心智成本，以「薄壳原则」缓解                                       |
+| ADR-002 | JSON 文件存储而非 SQLite            | 量级小、可读可 diff；Repository 接口保留未来替换权                                                   |
+| ADR-003 | Zustand + TanStack Query 而非 Redux | 低样板，边界清晰（UI 状态 vs 服务端状态）                                                            |
+| ADR-004 | Tailwind CSS v4                     | 原子化 + CSS-first 配置，AI 修改安全性高                                                             |
+| ADR-005 | 依赖策略：全部使用最新稳定版        | 安装时解析 latest，`npm outdated` 复核，锁文件锁定                                                   |
+| ADR-006 | TypeScript 锁定 6.x（暂不升 7.0）   | TS 7.0 为原生编译器（无 JS API），typescript-eslint 生态尚未支持；待其支持后升级                     |
+| ADR-007 | VS Code 扩展复用 TS 核心而非重写    | `extension/` 独立工具链 + Node 端口直接复用 domain/services/adapters；桌面端零修改，数据格式天然一致 |
+
+## 11. 交付形态：VS Code 扩展（切换核心）
+
+公司只允许安装白名单软件时，桌面版无法分发；扩展以 VSIX 侧载，由 IT 将扩展 ID
+`small-dream.aiswitch` 加入 `extensions.allowed` 即可。扩展只保留切换闭环，不复制
+桌面端 UI。
+
+### 11.1 边界
+
+| 保留                                         | 不做                               |
+| -------------------------------------------- | ---------------------------------- |
+| 读取 `~/.aiswitch/presets.json`              | 系统托盘 / 常驻后台                |
+| 切换（备份 → 原子写 → 校验 → 失败回滚）      | Webview / React 主窗口             |
+| 预设增删改、回滚最近一次                     | 项目级配置、连通性测试、供应商模板 |
+| 官方订阅 `clearManaged` 与 Codex 登录守卫    | 应用内更新、一键还原 UI            |
+| Activity Bar 预设树 + QuickPick + 可选状态栏 | 托盘通知                           |
+
+### 11.2 复用与端口
+
+- 扩展直接 import `src/domain/**`、`src/services/**`、`src/adapters/{claude,codex,presets,backup,baseline}/**`；
+  写入语义、Zod Schema、备份命名、基线证据与桌面端完全同一份实现。
+- 新增两个 Node 端口：`FileSystemPort`（`node:fs`，HOME 相对路径 + 0600/0700）与
+  `CodexCliPort`（`child_process`，固定参数窄命令）。
+- `src/adapters/codex` 对 Tauri 的静态引用在 esbuild 构建时指向空桩；运行时始终注入
+  Node 端口，桩永不执行。
+- 组合根在 `extension/src/composition.ts`，与 `src/app/composition.ts` 同构。
+
+### 11.3 数据兼容
+
+预设 `presets.json`（version 1）、备份目录、基线目录、`~/.claude` 与 `~/.codex`
+全部沿用桌面端路径与格式；两端可互相读取对方写入的预设、备份与「当前」状态。扩展
+不做 schema 迁移，也不新增字段。
+
+### 11.4 隔离
+
+- `extension/` 拥有独立 `package.json`、lockfile、`tsconfig.json`、ESLint、Vitest 与
+  esbuild；根 `eslint.config.js`、`.prettierignore` 显式忽略该目录。
+- 根命令 `pnpm lint / format:check / typecheck / test / build` 的行为不变。
+- CI 只新增独立 `extension` job；`web` 与 `rust` job 不动。
+- 版本目标为 VS Code `^1.85.0`（扩展宿主 Node 18），共享代码只依赖
+  `structuredClone` / `crypto.randomUUID` 等 Node 18 已有 API。
+
+### 11.5 安全
+
+扩展仅读写上述本地配置文件，**不发起任何网络请求**、无遥测；API Key 只存在于
+`presets.json`，落盘权限 0600/0700，QuickPick 与日志均不输出 Key（日志字段按
+`key|token|secret|password|authorization` 脱敏）。

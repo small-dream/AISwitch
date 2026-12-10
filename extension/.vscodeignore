@@ -1,0 +1,11 @@
+src/**
+tests/**
+node_modules/**
+pnpm-lock.yaml
+.prettierignore
+tsconfig.json
+esbuild.config.mjs
+eslint.config.mjs
+vitest.config.mts
+**/*.ts
+**/*.map
