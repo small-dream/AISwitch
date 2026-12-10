@@ -63,8 +63,8 @@ code --install-extension extension/aiswitch-0.1.0.vsix --force
 ```
 
 Click the **AISwitch** icon in the Activity Bar and click a preset to switch; preset
-create/edit/delete, rollback and the official-subscription entry are available from the
-same view. Extension ID: `small-dream.aiswitch` — enterprise policies can allow-list it
+create/edit uses a single-screen form (all fields at once), and rollback plus the
+official-subscription entry are available from the same view. Extension ID: `small-dream.aiswitch` — enterprise policies can allow-list it
 via `extensions.allowed` without enabling the public Marketplace. The extension is
 local-only and makes no network requests. See [extension/README.md](./extension/README.md).
 

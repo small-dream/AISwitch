@@ -1,3 +1,5 @@
+import './polyfills'
+
 import { commands, window, type ExtensionContext } from 'vscode'
 
 import { createServices, type Services } from './composition'
@@ -24,10 +26,7 @@ function registerBasicCommands(
   register('aiswitch.switchClaude', () => pickAndSwitch(services, log, refresh, 'claude-code'))
   register('aiswitch.switchCodex', () => pickAndSwitch(services, log, refresh, 'codex'))
   register('aiswitch.officialSubscription', () => pickAndSwitchOfficial(services, log, refresh))
-  register('aiswitch.createPreset', async () => {
-    await createPreset(services)
-    await refresh()
-  })
+  register('aiswitch.createPreset', () => createPreset(services, log, refresh))
   register('aiswitch.rollback', () => rollbackLatest(services, log, refresh))
   register('aiswitch.refreshStatus', refresh)
 }
@@ -58,10 +57,9 @@ function registerTreeCommands(
       })
     }),
     commands.registerCommand('aiswitch.editPreset', (node?: PresetNode) =>
-      runCommand(log, async () => {
-        await editPreset(services, node?.kind === 'preset' ? node.preset : undefined)
-        await refresh()
-      })
+      runCommand(log, () =>
+        editPreset(services, log, refresh, node?.kind === 'preset' ? node.preset : undefined)
+      )
     ),
     commands.registerCommand('aiswitch.deletePreset', (node?: PresetNode) =>
       runCommand(log, async () => {

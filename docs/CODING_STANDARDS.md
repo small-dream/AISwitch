@@ -152,8 +152,9 @@ new AppError('E_CONFIG_WRITE', '写入 Claude 配置失败', { tool: 'claude-cod
 - **只经端口复用核心**：扩展允许 import `src/domain/**`、`src/services/**` 与
   `src/adapters/{claude,codex,presets,backup,baseline}/**`；IO 必须通过
   `FileSystemPort` / `CodexCliPort` 注入，禁止在共享代码里新增 Tauri 依赖。
-- **UI 用 VS Code 原生能力**：QuickPick、InputBox、TreeView、StatusBar、OutputChannel；
-  不引入 React / Webview / Tailwind。
+- **UI 默认用 VS Code 原生能力**：QuickPick、TreeView、StatusBar、OutputChannel；预设
+  表单是允许的单屏 Webview 例外（无框架、CSP nonce、无外部资源、状态经 postMessage），
+  仍不引入 React / Tailwind。
 - **数据契约不变**：不得修改 `presets.json` Schema、路径、备份命名或基线格式；扩展
   与桌面端必须能互相读取。
 - **零桌面端影响**：不得修改 `src/**`、`src-tauri/**` 或根构建配置来适配扩展；根

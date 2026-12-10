@@ -288,8 +288,8 @@ pnpm typecheck      # TypeScript 严格检查
 | 保留                                         | 不做                               |
 | -------------------------------------------- | ---------------------------------- |
 | 读取 `~/.aiswitch/presets.json`              | 系统托盘 / 常驻后台                |
-| 切换（备份 → 原子写 → 校验 → 失败回滚）      | Webview / React 主窗口             |
-| 预设增删改、回滚最近一次                     | 项目级配置、连通性测试、供应商模板 |
+| 切换（备份 → 原子写 → 校验 → 失败回滚）      | Webview 主窗口 / React             |
+| 预设单屏表单增删改、回滚最近一次             | 项目级配置、连通性测试、供应商模板 |
 | 官方订阅 `clearManaged` 与 Codex 登录守卫    | 应用内更新、一键还原 UI            |
 | Activity Bar 预设树 + QuickPick + 可选状态栏 | 托盘通知                           |
 
@@ -302,6 +302,9 @@ pnpm typecheck      # TypeScript 严格检查
 - `src/adapters/codex` 对 Tauri 的静态引用在 esbuild 构建时指向空桩；运行时始终注入
   Node 端口，桩永不执行。
 - 组合根在 `extension/src/composition.ts`，与 `src/app/composition.ts` 同构。
+- 预设新建/编辑使用一个轻量 Webview 单屏表单（无框架、CSP nonce、无外部资源）；表单
+  初值与保存结果都经 `postMessage` 传递并在宿主侧用 Zod 校验。其余 UI 保持
+  QuickPick / TreeView / StatusBar 原生控件。
 
 ### 11.3 数据兼容
 
@@ -316,10 +319,13 @@ pnpm typecheck      # TypeScript 严格检查
 - 根命令 `pnpm lint / format:check / typecheck / test / build` 的行为不变。
 - CI 只新增独立 `extension` job；`web` 与 `rust` job 不动。
 - 版本目标为 VS Code `^1.85.0`（扩展宿主 Node 18），共享代码只依赖
-  `structuredClone` / `crypto.randomUUID` 等 Node 18 已有 API。
+  `structuredClone` / `crypto.randomUUID` 等 API；Node 18 文件上下文没有全局
+  Web Crypto，扩展入口会在缺失时注入 `node:crypto.webcrypto`。
 
 ### 11.5 安全
 
 扩展仅读写上述本地配置文件，**不发起任何网络请求**、无遥测；API Key 只存在于
 `presets.json`，落盘权限 0600/0700，QuickPick 与日志均不输出 Key（日志字段按
-`key|token|secret|password|authorization` 脱敏）。
+`key|token|secret|password|authorization` 脱敏）。表单 Webview 的 CSP 为
+`default-src 'none'`，脚本/样式仅允许 nonce；编辑时**不回传**已保存的 Key，输入框留空
+表示保留原值，勾选「删除已保存的 API Key」才会清除。

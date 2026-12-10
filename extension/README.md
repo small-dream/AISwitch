@@ -24,7 +24,9 @@ verification fails.
 Click the **AISwitch** icon in the Activity Bar. The sidebar lists both tools, the
 official subscription and every preset; the currently active item is marked with a check.
 Click any item to switch. Use the title buttons to create a preset or refresh, and hover a
-preset to edit or delete it.
+preset to edit or delete it. Create/edit opens a single-screen form with every field at
+once; editing pre-fills the current values and leaves the API key blank so you only change
+what you need.
 
 Everything is also available from the Command Palette (type `AISwitch`):
 
@@ -33,7 +35,7 @@ Everything is also available from the Command Palette (type `AISwitch`):
 | Switch Model                                  | Pick a preset (or the official subscription) for either tool |
 | Switch Claude Code Model / Switch Codex Model | Same, scoped to one tool                                     |
 | Switch to Official Subscription               | Remove managed keys and hand auth back to the CLI            |
-| Create / Edit / Delete Preset                 | Minimal input-box wizards                                    |
+| Create / Edit / Delete Preset                 | Single-screen form for create/edit; confirm for delete       |
 | Roll Back Last Switch                         | Restore the latest backup for a tool                         |
 | Refresh Status                                | Re-read the current configuration                            |
 

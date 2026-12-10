@@ -7,6 +7,7 @@ All notable changes are documented here. Every release must add a version sectio
 ### Added
 
 - A switch-only VS Code extension under `extension/`: an Activity Bar preset view (click a preset to switch), Quick Pick switching, preset create/edit/delete, rollback, and the official-subscription entry. It reuses the desktop app's presets, backups, baselines and config writers, makes no network requests, and leaves the desktop build and data formats unchanged.
+- Preset create/edit opens a single-screen form instead of a one-field-at-a-time wizard; editing pre-fills current values and keeps the stored API key unless explicitly replaced or removed.
 
 ## [0.1.31] - 2026-11-25
 

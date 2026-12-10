@@ -86,7 +86,7 @@ export async function pickAndSwitch(
       msg('Create Preset')
     )
     if (action) {
-      await createPreset(services)
+      await createPreset(services, log, refresh)
     }
     return
   }

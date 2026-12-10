@@ -5,3 +5,5 @@
 - Initial VS Code extension: Activity Bar preset view (click a preset to switch), Quick
   Pick switching, preset management, rollback and the official-subscription entry,
   reusing the desktop app's presets, backups and baselines.
+- Preset create/edit uses a single-screen form with all fields visible; editing only
+  changes the fields you touch and keeps the stored API key unless you replace or remove it.

@@ -28,7 +28,6 @@
   "Provider name is required (max 50 characters).": "供应商名称必填，且不超过 50 个字符。",
   "Base URL (leave empty for the official API)": "Base URL（留空表示官方 API）",
   "Invalid URL. Use https, or http only for localhost/127.0.0.1.": "URL 无效：请使用 https；明文 http 仅允许 localhost/127.0.0.1。",
-  "API key (leave empty for a local model or to keep the current key)": "API Key（本地模型可留空；编辑时留空表示保留现有 Key）",
   "Model": "模型",
   "Model is required (max 100 characters).": "模型必填，且不超过 100 个字符。",
   "Small/fast model (optional)": "小模型 / 快速模型（可选）",
@@ -49,5 +48,16 @@
   "Provider": "供应商",
   "Config": "配置",
   "Switch": "切换",
-  "active": "当前"
+  "active": "当前",
+  "Edit Preset": "编辑预设",
+  "Create Preset": "新建预设",
+  "Tool": "工具",
+  "API key": "API Key",
+  "Leave blank to keep the current key": "留空表示保留现有 Key",
+  "Remove stored API key": "删除已保存的 API Key",
+  "Cancel": "取消",
+  "Save": "保存",
+  "Create": "新建",
+  "Local models can leave the API key empty.": "本地模型可以留空 API Key。",
+  "Invalid preset.": "预设无效。"
 }
