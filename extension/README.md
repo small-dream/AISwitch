@@ -8,7 +8,8 @@ backup, atomic write, verification and rollback pipeline as the AISwitch desktop
 - Reads presets from `~/.aiswitch/presets.json` (same version-1 schema as the desktop app).
 - Switches Claude Code (`~/.claude/settings.json`) and Codex CLI
   (`~/.codex/config.toml`, `auth.json`, `models.json`).
-- Creates, edits and deletes presets without leaving VS Code.
+- Creates, edits and deletes presets without leaving VS Code, including Codex
+  `models.json` metadata pasted as a single entry or a whole file.
 - Rolls back the latest switch.
 - Switches back to the official subscription by removing all AISwitch-managed keys.
 - Adds an **AISwitch icon in the Activity Bar**: click a preset to switch, with inline
@@ -30,14 +31,14 @@ what you need.
 
 Everything is also available from the Command Palette (type `AISwitch`):
 
-| Command                                       | Description                                                  |
-| --------------------------------------------- | ------------------------------------------------------------ |
-| Switch Model                                  | Pick a preset (or the official subscription) for either tool |
-| Switch Claude Code Model / Switch Codex Model | Same, scoped to one tool                                     |
-| Switch to Official Subscription               | Remove managed keys and hand auth back to the CLI            |
-| Create / Edit / Delete Preset                 | Single-screen form for create/edit; confirm for delete       |
-| Roll Back Last Switch                         | Restore the latest backup for a tool                         |
-| Refresh Status                                | Re-read the current configuration                            |
+| Command                                       | Description                                                   |
+| --------------------------------------------- | ------------------------------------------------------------- |
+| Switch Model                                  | Pick a preset (or the official subscription) for either tool  |
+| Switch Claude Code Model / Switch Codex Model | Same, scoped to one tool                                      |
+| Switch to Official Subscription               | Remove managed keys and hand auth back to the CLI             |
+| Create / Edit / Delete Preset                 | Single-screen form (Codex: paste models.json); confirm delete |
+| Roll Back Last Switch                         | Restore the latest backup for a tool                          |
+| Refresh Status                                | Re-read the current configuration                             |
 
 ## Install from VSIX
 

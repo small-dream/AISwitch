@@ -12,7 +12,7 @@ const STYLES = `
     h1 { font-size: 1.2em; margin: 0 0 16px; }
     .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
     .field label { font-size: 12px; color: var(--vscode-descriptionForeground); }
-    input[type='text'], input[type='password'], select {
+    input[type='text'], input[type='password'], select, textarea {
       width: 100%;
       min-height: 30px;
       padding: 6px 8px;
@@ -24,8 +24,16 @@ const STYLES = `
       font-family: inherit;
       font-size: inherit;
     }
-    input::placeholder { color: var(--vscode-input-placeholderForeground, rgba(128, 128, 128, 0.8)); }
-    input:focus, select:focus {
+    textarea {
+      min-height: 140px;
+      font-family: var(--vscode-editor-font-family);
+      font-size: var(--vscode-editor-font-size);
+      resize: vertical;
+    }
+    input::placeholder, textarea::placeholder {
+      color: var(--vscode-input-placeholderForeground, rgba(128, 128, 128, 0.8));
+    }
+    input:focus, select:focus, textarea:focus {
       outline: 1px solid var(--vscode-focusBorder);
       outline-offset: -1px;
     }
@@ -87,6 +95,16 @@ const BODY = `
         <label for="model" id="model-label"></label>
         <input id="model" type="text" autocomplete="off" spellcheck="false" />
       </div>
+      <div class="field" id="metadata-row">
+        <label for="modelMetadataJson" id="metadata-label"></label>
+        <p class="hint" id="metadata-hint"></p>
+        <textarea
+          id="modelMetadataJson"
+          rows="8"
+          spellcheck="false"
+          placeholder='{&#10;  "slug": "my-model",&#10;  "display_name": "My Model"&#10;}'
+        ></textarea>
+      </div>
       <div class="field" id="small-fast-row">
         <label for="smallFastModel" id="small-fast-label"></label>
         <input id="smallFastModel" type="text" autocomplete="off" spellcheck="false" />
@@ -116,6 +134,8 @@ const SCRIPT = `
       setText('api-key-label', state.labels.apiKey)
       setText('remove-key-label', state.labels.removeKey)
       setText('model-label', state.labels.model)
+      setText('metadata-label', state.labels.metadata)
+      setText('metadata-hint', state.labels.metadataHint)
       setText('small-fast-label', state.labels.smallFastModel)
       setText('hint', state.labels.hint)
       setText('cancel', state.labels.cancel)
@@ -127,11 +147,13 @@ const SCRIPT = `
       setValue('providerName', state.values.providerName)
       setValue('baseUrl', state.values.baseUrl)
       setValue('model', state.values.model)
+      setValue('modelMetadataJson', state.values.modelMetadataJson)
       setValue('smallFastModel', state.values.smallFastModel)
       setValue('apiKey', '')
       $('apiKey').placeholder = state.hasStoredApiKey ? state.labels.keepKeyHint : ''
       $('removeApiKey').checked = false
       $('remove-key-row').hidden = state.mode !== 'edit' || !state.hasStoredApiKey
+      $('metadata-row').hidden = state.values.tool !== 'codex'
       $('small-fast-row').hidden = state.values.tool !== 'claude-code'
       $('error').textContent = ''
       $('save').disabled = false
@@ -140,6 +162,7 @@ const SCRIPT = `
     }
 
     $('tool').addEventListener('change', () => {
+      $('metadata-row').hidden = $('tool').value !== 'codex'
       $('small-fast-row').hidden = $('tool').value !== 'claude-code'
     })
 
@@ -158,6 +181,7 @@ const SCRIPT = `
           apiKey: $('apiKey').value,
           model: $('model').value,
           smallFastModel: $('smallFastModel').value,
+          modelMetadataJson: $('modelMetadataJson').value,
           removeApiKey: $('removeApiKey').checked,
         },
       })

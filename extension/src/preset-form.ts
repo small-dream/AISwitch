@@ -1,8 +1,10 @@
 import { z } from 'zod'
 
 import { isAllowedBaseUrl } from '@/domain/rules/base-url'
+import { resolveCatalogEntry } from '@/domain/rules/codex-catalog'
 import { presetInputSchema, targetToolSchema } from '@/domain/schemas/preset'
 import type { Preset, PresetInput, TargetTool } from '@/domain/entities/preset'
+import { isRecord } from '@/utils/guards'
 
 export interface PresetFormValues {
   tool: TargetTool
@@ -12,6 +14,8 @@ export interface PresetFormValues {
   apiKey: string
   model: string
   smallFastModel: string
+  /** Codex 专属：单条目录条目或整份 models.json 的 JSON 文本 */
+  modelMetadataJson: string
   removeApiKey: boolean
 }
 
@@ -24,6 +28,7 @@ export const presetFormValuesSchema = z.object({
   apiKey: z.string(),
   model: z.string(),
   smallFastModel: z.string(),
+  modelMetadataJson: z.string(),
   removeApiKey: z.boolean(),
 })
 
@@ -35,7 +40,46 @@ export const EMPTY_PRESET_FORM: PresetFormValues = {
   apiKey: '',
   model: '',
   smallFastModel: '',
+  modelMetadataJson: '',
   removeApiKey: false,
+}
+
+export interface ModelMetadataParse {
+  entry?: Record<string, unknown>
+  error?: string
+}
+
+/**
+ * 对齐桌面端 `parseModelMetadataField`：空串 = 不使用；支持单条条目或整份
+ * models.json（原样保存）；整份文件须含与模型名匹配的条目，单条 slug 须一致。
+ */
+export function parseModelMetadata(raw: string, model: string): ModelMetadataParse {
+  const text = raw.trim()
+  if (text.length === 0) {
+    return {}
+  }
+  let value: unknown
+  try {
+    value = JSON.parse(text)
+  } catch {
+    return { error: 'Model metadata must be valid JSON.' }
+  }
+  if (!isRecord(value)) {
+    return { error: 'Model metadata must be a JSON object.' }
+  }
+  if (Array.isArray(value.models)) {
+    return resolveCatalogEntry(value, model)
+      ? { entry: value }
+      : { error: 'The models.json file must contain an entry matching the model name.' }
+  }
+  if (typeof value.slug === 'string' && value.slug !== model) {
+    return { error: 'The metadata entry slug must match the model name.' }
+  }
+  return { entry: value }
+}
+
+export function metadataToFieldText(metadata: Record<string, unknown> | undefined): string {
+  return metadata ? JSON.stringify(metadata, null, 2) : ''
 }
 
 function trimOrUndefined(value: string): string | undefined {
@@ -56,6 +100,7 @@ export function presetFormValues(preset?: Preset): PresetFormValues {
     apiKey: '',
     model: preset.model,
     smallFastModel: preset.smallFastModel ?? '',
+    modelMetadataJson: preset.tool === 'codex' ? metadataToFieldText(preset.modelMetadata) : '',
     removeApiKey: false,
   }
 }
@@ -68,6 +113,10 @@ export function toPresetInput(values: PresetFormValues, current?: Preset): Prese
   const apiKey = values.removeApiKey
     ? undefined
     : (trimOrUndefined(values.apiKey) ?? current?.apiKey)
+  const metadata =
+    values.tool === 'codex'
+      ? parseModelMetadata(values.modelMetadataJson, values.model.trim())
+      : undefined
   return {
     tool: values.tool,
     name: values.name.trim(),
@@ -77,7 +126,7 @@ export function toPresetInput(values: PresetFormValues, current?: Preset): Prese
     model: values.model.trim(),
     smallFastModel:
       values.tool === 'claude-code' ? trimOrUndefined(values.smallFastModel) : undefined,
-    modelMetadata: current?.modelMetadata,
+    modelMetadata: metadata?.entry,
   }
 }
 
@@ -93,6 +142,13 @@ function validateBaseUrl(value: string): string | undefined {
     : undefined
 }
 
+function validateMetadata(values: PresetFormValues): string | undefined {
+  if (values.tool !== 'codex' || values.modelMetadataJson.trim().length === 0) {
+    return undefined
+  }
+  return parseModelMetadata(values.modelMetadataJson, values.model.trim()).error
+}
+
 function validateSchema(values: PresetFormValues): string | undefined {
   const parsed = presetInputSchema.safeParse(toPresetInput(values))
   return parsed.success ? undefined : (parsed.error.issues[0]?.message ?? 'Invalid preset.')
@@ -105,6 +161,7 @@ export function validatePresetForm(values: PresetFormValues): string | undefined
     validateText(values.providerName, 50, 'Provider name is required (max 50 characters).') ??
     validateText(values.model, 100, 'Model is required (max 100 characters).') ??
     validateBaseUrl(values.baseUrl) ??
+    validateMetadata(values) ??
     validateSchema(values)
   )
 }

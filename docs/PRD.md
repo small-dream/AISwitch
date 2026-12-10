@@ -309,14 +309,15 @@ VSIX 侧载并由 IT 将扩展 ID 加入 `extensions.allowed`，因此提供仅�
 
 ### 8.2 功能范围
 
-| 能力     | 说明                                                                          |
-| -------- | ----------------------------------------------------------------------------- |
-| 切换     | Activity Bar「AISwitch」视图点击预设即切换；Command Palette 的 QuickPick 亦可 |
-| 预设管理 | 新建 / 编辑 / 删除，写入同一份 `~/.aiswitch/presets.json`                     |
-| 官方订阅 | 复用 `clearManaged`，含 Codex 登录态与 `forced_login_method` 冲突守卫         |
-| 回滚     | 恢复最近一份备份                                                              |
-| 状态     | Activity Bar 当前项打勾；状态栏可选（`aiswitch.statusBar.enabled`）           |
-| 语言     | 中英双语，跟随 VS Code 显示语言                                               |
+| 能力         | 说明                                                                          |
+| ------------ | ----------------------------------------------------------------------------- |
+| 切换         | Activity Bar「AISwitch」视图点击预设即切换；Command Palette 的 QuickPick 亦可 |
+| 预设管理     | 新建 / 编辑 / 删除，写入同一份 `~/.aiswitch/presets.json`                     |
+| Codex 元数据 | 单屏表单内粘贴单条目录条目或整份 `models.json`，与桌面端同一解析规则          |
+| 官方订阅     | 复用 `clearManaged`，含 Codex 登录态与 `forced_login_method` 冲突守卫         |
+| 回滚         | 恢复最近一份备份                                                              |
+| 状态         | Activity Bar 当前项打勾；状态栏可选（`aiswitch.statusBar.enabled`）           |
+| 语言         | 中英双语，跟随 VS Code 显示语言                                               |
 
 ### 8.3 非目标
 

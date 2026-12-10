@@ -59,5 +59,11 @@
   "Save": "保存",
   "Create": "新建",
   "Local models can leave the API key empty.": "本地模型可以留空 API Key。",
-  "Invalid preset.": "预设无效。"
+  "Invalid preset.": "预设无效。",
+  "Model metadata (JSON, optional)": "模型元数据（JSON，可选）",
+  "Paste a single models.json entry or a whole models.json file. Leave empty to use Codex defaults.": "可粘贴单条目录条目或整份 models.json 文件；留空表示使用 Codex 默认元数据。",
+  "Model metadata must be valid JSON.": "模型元数据必须是合法 JSON。",
+  "Model metadata must be a JSON object.": "模型元数据必须是 JSON 对象。",
+  "The models.json file must contain an entry matching the model name.": "models.json 中必须包含与模型名匹配的条目。",
+  "The metadata entry slug must match the model name.": "元数据条目的 slug 必须与模型名一致。"
 }

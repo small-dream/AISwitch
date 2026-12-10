@@ -38,6 +38,10 @@ function formLabels(mode: 'create' | 'edit'): Record<string, string> {
     keepKeyHint: msg('Leave blank to keep the current key'),
     removeKey: msg('Remove stored API key'),
     model: msg('Model'),
+    metadata: msg('Model metadata (JSON, optional)'),
+    metadataHint: msg(
+      'Paste a single models.json entry or a whole models.json file. Leave empty to use Codex defaults.'
+    ),
     smallFastModel: msg('Small/fast model (optional)'),
     hint: msg('Local models can leave the API key empty.'),
     cancel: msg('Cancel'),

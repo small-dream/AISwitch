@@ -35,6 +35,22 @@ const VALID: PresetFormValues = {
   model: 'glm-4.6',
 }
 
+const CODEX_VALID: PresetFormValues = {
+  ...VALID,
+  tool: 'codex',
+  name: 'DeepSeek',
+  providerName: 'DeepSeek',
+  model: 'deepseek-v4-pro',
+  modelMetadataJson: JSON.stringify({ slug: 'deepseek-v4-pro', display_name: 'DeepSeek' }),
+}
+
+const CATALOG = {
+  models: [
+    { slug: 'deepseek-flash', display_name: 'DeepSeek-Flash' },
+    { slug: 'deepseek-v4-pro', display_name: 'DeepSeek-V4-Pro' },
+  ],
+}
+
 describe('preset form values', () => {
   it('prefills an existing preset but never returns its plaintext key', () => {
     const values = presetFormValues(PRESET)
@@ -47,6 +63,16 @@ describe('preset form values', () => {
   it('starts from an empty form for create', () => {
     expect(presetFormValues()).toEqual(EMPTY_PRESET_FORM)
     expect(hasStoredApiKey()).toBe(false)
+  })
+
+  it('prefills Codex model metadata as pretty-printed JSON', () => {
+    const values = presetFormValues({
+      ...PRESET,
+      tool: 'codex',
+      model: 'deepseek-v4-pro',
+      modelMetadata: CATALOG,
+    })
+    expect(values.modelMetadataJson).toBe(JSON.stringify(CATALOG, null, 2))
   })
 })
 
@@ -63,6 +89,34 @@ describe('validatePresetForm', () => {
       'Invalid URL. Use https, or http only for localhost/127.0.0.1.'
     )
   })
+
+  it('accepts a single entry or a whole catalog with a matching slug', () => {
+    expect(validatePresetForm(CODEX_VALID)).toBeUndefined()
+    expect(
+      validatePresetForm({ ...CODEX_VALID, modelMetadataJson: JSON.stringify(CATALOG) })
+    ).toBeUndefined()
+  })
+
+  it('rejects malformed or mismatched model metadata', () => {
+    expect(validatePresetForm({ ...CODEX_VALID, modelMetadataJson: '{broken' })).toBe(
+      'Model metadata must be valid JSON.'
+    )
+    expect(validatePresetForm({ ...CODEX_VALID, modelMetadataJson: '[]' })).toBe(
+      'Model metadata must be a JSON object.'
+    )
+    expect(
+      validatePresetForm({
+        ...CODEX_VALID,
+        modelMetadataJson: JSON.stringify({ slug: 'other' }),
+      })
+    ).toBe('The metadata entry slug must match the model name.')
+    expect(
+      validatePresetForm({
+        ...CODEX_VALID,
+        modelMetadataJson: JSON.stringify({ models: [{ slug: 'other' }] }),
+      })
+    ).toBe('The models.json file must contain an entry matching the model name.')
+  })
 })
 
 describe('toPresetInput', () => {
@@ -70,7 +124,7 @@ describe('toPresetInput', () => {
     const input = toPresetInput({ ...presetFormValues(PRESET), name: 'Renamed' }, PRESET)
     expect(input.apiKey).toBe('sk-stored')
     expect(input.name).toBe('Renamed')
-    expect(input.modelMetadata).toEqual({ display_name: 'GLM' })
+    expect(input.modelMetadata).toBeUndefined()
   })
 
   it('clears the stored key when explicitly requested', () => {
@@ -87,6 +141,16 @@ describe('toPresetInput', () => {
     const input = toPresetInput({ ...VALID, baseUrl: '', apiKey: '' })
     expect(input.baseUrl).toBeUndefined()
     expect(input.apiKey).toBeUndefined()
+  })
+
+  it('stores Codex metadata verbatim, including a whole catalog file', () => {
+    expect(toPresetInput(CODEX_VALID).modelMetadata).toEqual({
+      slug: 'deepseek-v4-pro',
+      display_name: 'DeepSeek',
+    })
+    expect(
+      toPresetInput({ ...CODEX_VALID, modelMetadataJson: JSON.stringify(CATALOG) }).modelMetadata
+    ).toEqual(CATALOG)
   })
 })
 
